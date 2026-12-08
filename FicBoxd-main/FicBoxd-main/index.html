@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Ficboxd — Seu Diário &amp; Estante de Fanfics</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-zinc-900/90 backdrop-blur border-b border-zinc-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 cursor-pointer" data-nav="estante">
+        <div class="flex items-center gap-1">
+          <span class="w-3 h-3 rounded-full bg-orange-500 inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span>
+        </div>
+        <span class="text-xl font-bold tracking-tight">Fic<em class="not-italic text-emerald-400">boxd</em></span>
+      </div>
+
+      <nav aria-label="Navegação Principal" class="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-400">
+        <button data-tab="estante" class="nav-btn text-white hover:text-emerald-400 transition">Estante</button>
+        <button data-tab="diario" class="nav-btn hover:text-emerald-400 transition">Diário</button>
+        <button data-tab="listas" class="nav-btn hover:text-emerald-400 transition">Listas</button>
+        <button data-tab="comunidade" class="nav-btn hover:text-emerald-400 transition">Comunidade</button>
+        <button data-tab="estatisticas" class="nav-btn hover:text-emerald-400 transition">Estatísticas</button>
+        <button data-tab="perfil" class="nav-btn hover:text-emerald-400 transition">Perfil</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <div class="hidden sm:flex items-center gap-1.5 text-xs text-zinc-400 bg-zinc-800/80 px-3 py-1.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Salvo no Dispositivo</span>
+        </div>
+        <button id="btn-open-backup" class="text-xs bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded-lg transition">
+          Backup
+        </button>
+        <button id="btn-open-fic" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-lg transition">
+          + Registrar Fic
+        </button>
+      </div>
+    </div>
+
+    <nav aria-label="Navegação Mobile" class="flex md:hidden justify-around border-t border-zinc-800 py-2 text-xs text-zinc-400">
+      <button data-tab="estante" class="nav-btn text-white">Estante</button>
+      <button data-tab="diario" class="nav-btn">Diário</button>
+      <button data-tab="listas" class="nav-btn">Listas</button>
+      <button data-tab="comunidade" class="nav-btn">Explorar</button>
+      <button data-tab="estatisticas" class="nav-btn">Stats</button>
+      <button data-tab="perfil" class="nav-btn">Perfil</button>
+    </nav>
+  </header>
+
+  <!-- BARRA MODO VISITANTE -->
+  <div id="visitor-banner" class="hidden bg-emerald-950/95 border-b border-emerald-800/70 text-emerald-200 text-xs py-2.5 px-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+      <span>👀 Visualizando o perfil de <strong id="visitor-owner-name"></strong>.</span>
+      <button id="btn-exit-visitor" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1 rounded-md shrink-0">
+        ← Voltar ao meu Perfil
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+
+    <!-- SEÇÃO 1: ESTANTE -->
+    <section id="tab-estante" class="tab-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-wrap gap-2" id="status-filters">
+          <button data-filter="all" class="filter-btn active">Todas</button>
+          <button data-filter="lida" class="filter-btn">Lidas</button>
+          <button data-filter="lendo" class="filter-btn">Lendo</button>
+          <button data-filter="quero-ler" class="filter-btn">Quero Ler</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input id="search-input" type="search" placeholder="Buscar título, autor ou tropa..." class="bg-zinc-900 border border-zinc-800 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-emerald-500 w-full sm:w-56" />
+          <select id="sort-select" aria-label="Ordenar fanfics" class="bg-zinc-900 border border-zinc-800 text-sm rounded-lg px-3 py-1.5 focus:outline-none">
+            <option value="recent">Mais recentes</option>
+            <option value="rating-desc">Maior nota</option>
+            <option value="title">Título A - Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="fics-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+
+      <div id="empty-state" class="text-center py-16 border border-dashed border-zinc-800 rounded-2xl">
+        <p class="text-lg font-medium text-zinc-300">Nenhuma fanfic encontrada</p>
+        <p class="text-sm text-zinc-500 mt-1">Adicione uma história do Wattpad ou ajuste os filtros acima.</p>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 2: DIÁRIO -->
+    <section id="tab-diario" class="tab-section hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold">Diário de Leituras &amp; Resenhas</h2>
+        <p class="text-sm text-zinc-400">Suas impressões, notas e anotações sobre cada história.</p>
+      </div>
+      <div id="diary-list" class="space-y-4"></div>
+    </section>
+
+    <!-- SEÇÃO 3: LISTAS -->
+    <section id="tab-listas" class="tab-section hidden space-y-6">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold">Minhas Listas &amp; Coleções</h2>
+          <p class="text-sm text-zinc-400">Organize suas fics por tropas, universos alternativos ou nível de sofrimento.</p>
+        </div>
+        <button id="btn-open-list" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-lg transition shrink-0">
+          + Nova Lista
+        </button>
+      </div>
+      <div id="lists-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- SEÇÃO 4: COMUNIDADE & PERFIS -->
+    <section id="tab-comunidade" class="tab-section hidden space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold">Explorar Leitores &amp; Indicações</h2>
+          <p class="text-sm text-zinc-400">Alterne entre seus perfis salvos no dispositivo ou explore indicações de leitura.</p>
+        </div>
+        <input
+          id="community-user-search"
+          type="search"
+          placeholder="Buscar leitor por nome ou @usuario..."
+          class="bg-zinc-900 border border-zinc-800 text-sm rounded-lg px-3.5 py-2 focus:outline-none focus:border-emerald-500 w-full sm:w-64"
+        />
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-base font-bold text-zinc-200">Perfis Disponíveis</h3>
+        <div id="public-profiles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-base font-bold text-zinc-200">Recomendações &amp; Resenhas em Destaque</h3>
+          <select id="public-rating-filter" aria-label="Filtrar resenhas" class="bg-zinc-900 border border-zinc-800 text-xs rounded-lg px-3 py-1.5">
+            <option value="0">Todas as notas</option>
+            <option value="4.5">4.5 ★ ou mais</option>
+            <option value="4.0">4.0 ★ ou mais</option>
+          </select>
+        </div>
+        <div id="public-reviews-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 5: ESTATÍSTICAS -->
+    <section id="tab-estatisticas" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold">Estatísticas de Leitura</h2>
+          <p class="text-sm text-zinc-400">Um resumo do histórico registrado no Ficboxd.</p>
+        </div>
+        <button id="btn-share-top4" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-lg transition shrink-0">
+          ✨ Gerar Top 4 (Story)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
+          <div class="text-xs text-zinc-400">Fics Lidas</div>
+          <div id="stat-total" class="text-2xl font-bold mt-1">0</div>
+          <div class="text-xs text-zinc-500 mt-1">Concluídas</div>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
+          <div class="text-xs text-zinc-400">Nota Média</div>
+          <div class="text-2xl font-bold mt-1"><span id="stat-avg">0.0</span></div>
+          <div class="text-xs text-zinc-500 mt-1">De 5.0 estrelas</div>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
+          <div class="text-xs text-zinc-400">Favoritas</div>
+          <div class="text-2xl font-bold mt-1"><span id="stat-fav-count">0</span></div>
+          <div class="text-xs text-zinc-500 mt-1">Nota 4.5 ★ ou mais</div>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
+          <div class="text-xs text-zinc-400">Resenhas Escritas</div>
+          <div id="stat-reviews" class="text-2xl font-bold mt-1">0</div>
+          <div class="text-xs text-zinc-500 mt-1">Opiniões registradas</div>
+        </div>
+      </div>
+
+      <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl space-y-3">
+        <h3 class="text-sm font-semibold text-zinc-300">Tropas &amp; Tags Mais Lidas</h3>
+        <div id="stat-tags" class="flex flex-wrap gap-2 text-xs text-zinc-400"></div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 6: PERFIL -->
+    <section id="tab-perfil" class="tab-section hidden space-y-6">
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
+        <div class="h-40 bg-gradient-to-r from-emerald-900/50 via-zinc-800 to-sky-900/50 relative">
+          <img id="profile-banner" alt="Banner de fundo" class="w-full h-full object-cover" />
+        </div>
+
+        <div class="p-6 -mt-12 relative">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="w-24 h-24 rounded-full bg-emerald-600 border-4 border-zinc-900 overflow-hidden flex items-center justify-center text-3xl font-bold text-white shrink-0">
+              <img id="profile-avatar-img" alt="Avatar" class="w-full h-full object-cover" />
+              <span id="profile-avatar-initial">F</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-create-new-profile" class="text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 px-3.5 py-2 rounded-lg transition">
+                + Novo Perfil
+              </button>
+              <button id="btn-edit-profile" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg transition">
+                ✎ Editar Perfil
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <h2 id="profile-name" class="text-xl font-bold">Leitor Ficboxd</h2>
+            <span id="profile-handle" class="text-sm text-zinc-400">@leitor</span>
+          </div>
+
+          <p id="profile-bio" class="text-sm text-zinc-300 mt-3 max-w-2xl"></p>
+
+          <div class="flex flex-wrap items-center gap-3 mt-4 text-xs text-zinc-400">
+            <a id="profile-wattpad-link" href="https://www.wattpad.com" rel="noopener noreferrer" target="_blank" class="hover:text-emerald-400 transition">
+              📖 <span id="profile-wattpad-label">wattpad.com</span>
+            </a>
+            <span>•</span>
+            <a id="profile-spotify-link" href="https://open.spotify.com" rel="noopener noreferrer" target="_blank" class="hover:text-emerald-400 transition">
+              🎵 Playlist de Leitura no Spotify
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ESTANTE DE FANFICS DO PERFIL -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 space-y-4">
+        <div>
+          <h3 class="text-base font-bold">Fanfics adicionadas neste perfil (<span id="profile-fics-count">0</span>)</h3>
+          <p class="text-xs text-zinc-400">Histórias registradas na estante deste leitor.</p>
+        </div>
+        <div id="profile-shelf-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CRIAÇÃO DE PERFIL DE USUÁRIO -->
+  <div id="modal-onboarding" class="modal hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-5 my-auto shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+          <h3 class="text-lg font-bold ml-1">Criar Perfil no Ficboxd</h3>
+        </div>
+        <button id="btn-close-onboarding" data-close-modal class="text-zinc-400 hover:text-white hidden">✕</button>
+      </div>
+
+      <p class="text-xs text-zinc-400 leading-relaxed">
+        Personalize seu perfil de leitor(a) para começar a catalogar suas fanfics, montar listas e gerar cards para Stories.
+      </p>
+
+      <form id="form-onboarding" class="space-y-3">
+        <div class="flex items-center gap-3 bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+          <div class="w-12 h-12 rounded-full bg-emerald-600 overflow-hidden flex items-center justify-center text-lg font-bold text-white shrink-0">
+            <img id="onboarding-avatar-preview" alt="Avatar" class="w-full h-full object-cover" />
+            <span id="onboarding-avatar-initial">+</span>
+          </div>
+          <label class="text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded-lg cursor-pointer transition">
+            📷 Escolher Foto de Perfil
+            <input type="file" id="onboarding-avatar-input" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <div>
+          <label class="text-xs text-zinc-400">Seu Nome de Exibição *</label>
+          <input required id="onboarding-name" placeholder="Ex: Giovanna Leituras" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mt-1 focus:border-emerald-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="text-xs text-zinc-400">Nome de Usuário (@) *</label>
+          <input required id="onboarding-handle" placeholder="Ex: @giovanna.reads" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mt-1 focus:border-emerald-500 focus:outline-none" />
+          <p id="onboarding-handle-error" class="text-[11px] text-red-400 mt-1 hidden"></p>
+        </div>
+
+        <div>
+          <label class="text-xs text-zinc-400">Bio de Leitor(a)</label>
+          <textarea id="onboarding-bio" rows="2" placeholder="Suas tropas favoritas, fandoms e estilo de leitura..." class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mt-1 focus:border-emerald-500 focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="text-xs text-zinc-400">Link do Wattpad (opcional)</label>
+          <input id="onboarding-wattpad" type="url" placeholder="https://www.wattpad.com/user/..." class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mt-1" />
+        </div>
+
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Criar Meu Perfil e Entrar →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COMENTÁRIOS E ANOTAÇÕES DA FANFIC -->
+  <div id="modal-comments" class="modal hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full p-6 space-y-4 my-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex gap-3">
+          <img id="comment-fic-cover" alt="Capa" class="w-12 h-18 object-cover rounded shrink-0" />
+          <div>
+            <h3 id="comment-fic-title" class="text-base font-bold text-white"></h3>
+            <p id="comment-fic-author" class="text-xs text-zinc-400"></p>
+            <span id="comment-fic-rating" class="inline-block text-xs text-emerald-400 font-semibold mt-1"></span>
+          </div>
+        </div>
+        <button data-close-modal class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+
+      <p id="comment-fic-review" class="text-xs text-zinc-300 bg-zinc-950 border border-zinc-800 p-3 rounded-xl italic"></p>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Notas &amp; Comentários</h4>
+        <div id="comments-thread" class="max-h-56 overflow-y-auto space-y-2.5 pr-1"></div>
+      </div>
+
+      <form id="form-add-comment" class="space-y-2 pt-2 border-t border-zinc-800">
+        <div class="grid grid-cols-2 gap-2">
+          <input required id="comment-visitor-name" placeholder="Seu nome" class="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs" />
+          <input required id="comment-visitor-handle" placeholder="@seu.usuario" class="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs" />
+        </div>
+        <div class="flex gap-2">
+          <input required id="comment-content-input" maxlength="500" placeholder="Escreva um comentário ou reação sobre esta fic..." class="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-emerald-500" />
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shrink-0">
+            Comentar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR / EDITAR FANFIC -->
+  <div id="modal-fic" class="modal hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-fic-title" class="text-lg font-bold">Registrar Fanfic</h3>
+        <button data-close-modal class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form id="form-fic" class="space-y-3">
+        <input type="hidden" name="id" id="fic-id" />
+
+        <div class="bg-zinc-950 border border-zinc-800 p-3 rounded-xl space-y-2">
+          <label for="fic-url" class="text-xs font-medium text-emerald-400">Link da história no Wattpad</label>
+          <div class="flex gap-2">
+            <input id="fic-url" name="url" type="url" placeholder="https://www.wattpad.com/story/..." class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-emerald-500" />
+            <button type="button" id="btn-fetch-wattpad" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shrink-0">
+              Buscar
+            </button>
+          </div>
+          <p id="wattpad-fetch-status" class="text-[11px] text-zinc-500 hidden"></p>
+        </div>
+
+        <div class="flex items-center gap-4 bg-zinc-950 border border-zinc-800 p-3 rounded-xl">
+          <div class="w-14 h-20 rounded bg-zinc-800 overflow-hidden flex items-center justify-center text-xs text-zinc-500 shrink-0">
+            <img id="fic-cover-preview" alt="Prévia da capa" class="w-full h-full object-cover" />
+            <span id="fic-cover-placeholder">Capa</span>
+          </div>
+          <div class="space-y-1">
+            <label class="inline-block text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 px-3 py-1.5 rounded-lg cursor-pointer transition">
+              Escolher Imagem de Capa
+              <input type="file" id="fic-cover-input" accept="image/*" class="hidden" />
+            </label>
+            <p class="text-[11px] text-zinc-500">Preenchida automaticamente ao buscar ou via upload.</p>
+          </div>
+        </div>
+
+        <input required name="title" id="fic-title" placeholder="Título da fanfic" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" />
+        <input required name="author" id="fic-author" placeholder="Autor(a) no Wattpad" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <select name="status" id="fic-status" class="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm">
+            <option value="lida">Lida</option>
+            <option value="lendo">Lendo</option>
+            <option value="quero-ler">Quero Ler</option>
+          </select>
+          <input name="rating" id="fic-rating" type="number" step="0.5" min="0" max="5" placeholder="Nota (0 a 5)" class="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" />
+        </div>
+
+        <input name="tags" id="fic-tags" placeholder="Tropas/Tags (ex: slow burn, angst, AU)" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" />
+        <textarea name="review" id="fic-review" rows="3" placeholder="Sua resenha ou comentário..." class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"></textarea>
+
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Salvar Fanfic
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA LISTA -->
+  <div id="modal-lista" class="modal hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Nova Lista de Leitura</h3>
+        <button data-close-modal class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form id="form-lista" class="space-y-3">
+        <input required name="name" placeholder="Nome da lista (ex: Para chorar de madrugada)" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm" />
+        <textarea name="description" rows="2" placeholder="Descrição breve da coleção..." class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm"></textarea>
+        <div class="space-y-1.5">
+          <label class="text-xs font-medium text-zinc-400">Selecione as fanfics desta lista:</label>
+          <div id="list-fics-selector" class="max-h-40 overflow-y-auto bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 space-y-2 text-xs"></div>
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Criar Lista
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR PERFIL -->
+  <div id="modal-perfil" class="modal hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Editar Perfil</h3>
+        <button data-close-modal class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form id="form-perfil" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="bg-zinc-950 border border-zinc-800 hover:border-zinc-700 p-2.5 rounded-lg text-xs text-center cursor-pointer">
+            📷 Alterar Foto de Perfil
+            <input type="file" id="profile-avatar-input" accept="image/*" class="hidden" />
+          </label>
+          <label class="bg-zinc-950 border border-zinc-800 hover:border-zinc-700 p-2.5 rounded-lg text-xs text-center cursor-pointer">
+            🖼️ Alterar Banner
+            <input type="file" id="profile-banner-input" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <div>
+          <label class="text-xs text-zinc-400">Nome de Exibição</label>
+          <input required id="edit-profile-name" name="name" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400">Usuário (@)</label>
+          <input required id="edit-profile-handle" name="handle" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400">Bio</label>
+          <textarea id="edit-profile-bio" name="bio" rows="3" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mt-1"></textarea>
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400">Link do Wattpad</label>
+          <input id="edit-profile-wattpad" name="wattpad" type="url" placeholder="https://www.wattpad.com/user/..." class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-xs text-zinc-400">Link da Playlist no Spotify</label>
+          <input id="edit-profile-spotify" name="spotify" type="url" placeholder="https://open.spotify.com/playlist/..." class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm mt-1" />
+        </div>
+
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+          Salvar Alterações
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GERADOR DE CARD PARA STORIES -->
+  <div id="modal-share" class="modal hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Card para Stories (9:16)</h3>
+        <button data-close-modal class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <div class="bg-zinc-950 border border-zinc-800 rounded-xl overflow-hidden flex items-center justify-center">
+        <img id="share-preview-img" alt="Prévia do Story" class="max-h-[60vh] w-auto object-contain" />
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-download-story" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-lg text-xs transition">
+          ⬇ Baixar Imagem (PNG)
+        </button>
+        <button id="btn-native-share" class="hidden bg-zinc-800 hover:bg-zinc-700 text-white font-semibold px-4 py-2.5 rounded-lg text-xs transition">
+          Compartilhar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP -->
+  <div id="modal-backup" class="modal hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Backup &amp; Restauração (JSON)</h3>
+        <button data-close-modal class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-zinc-400">
+        Seus dados estão armazenados diretamente no IndexedDB deste navegador. Exporte um arquivo JSON para salvar uma cópia ou transferir sua biblioteca.
+      </p>
+      <div class="flex gap-3">
+        <button id="btn-export-json" class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-2 rounded-lg text-xs font-semibold">
+          Exportar JSON
+        </button>
+        <label class="flex-1 bg-emerald-600 hover:bg-emerald-500 py-2 rounded-lg text-xs font-semibold text-center cursor-pointer">
+          Importar JSON
+          <input type="file" id="input-import-json" accept=".json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2">
+    <span>✓</span>
+    <span id="toast-msg">Salvo!</span>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

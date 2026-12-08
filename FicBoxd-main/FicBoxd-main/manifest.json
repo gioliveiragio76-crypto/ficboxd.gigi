@@ -1,0 +1,10 @@
+{
+  "name": "Ficboxd — Seu Diário & Estante de Fanfics",
+  "short_name": "Ficboxd",
+  "description": "Organize suas leituras de fanfics, crie listas, escreva resenhas e gere cards para Stories.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "portrait-primary"
+}
